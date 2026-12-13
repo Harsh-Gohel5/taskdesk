@@ -16,6 +16,8 @@ const work = path.join(dir, 'work');
 const samHome = path.join(log, 'td-sam');
 const kimHome = path.join(log, 'td-kim');
 for (const d of [data, log, work, samHome, kimHome]) fs.mkdirSync(d, { recursive: true });
+// A Claude token exported in the shell that runs the tests would count as the server's Claude login.
+delete process.env.CLAUDE_CODE_OAUTH_TOKEN;
 process.env.TASKDESK_DATA = data;
 process.env.HOME = dir;
 process.env.TASKDESK_PEOPLE_HOME = log;
