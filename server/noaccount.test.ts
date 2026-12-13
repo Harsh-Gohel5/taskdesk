@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
+import { until } from './testuntil.ts';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-noaccount-'));
 const data = path.join(dir, 'data');
@@ -82,11 +83,10 @@ test('starting a task through POST /api/tasks with no provider account configure
   const body = JSON.parse(out) as { id?: string };
   assert.ok(typeof body.id === 'string' && body.id.length > 0);
   try {
-    for (let i = 0; i < 100; i++) {
-      const cur = store.getTask(body.id);
-      if (cur?.pending === 'limit' && cur.status === 'input') break;
-      await new Promise((r) => setTimeout(r, 50));
-    }
+    await until('the API task waits with "no model connected"', () => {
+      const cur = store.getTask(body.id!);
+      return cur?.pending === 'limit' && cur.status === 'input';
+    }, 5_000);
     assertWaitingNoModel(body.id);
   } finally {
     store.updateTask(body.id, { status: 'archived' });
